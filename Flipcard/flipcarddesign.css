@@ -1,0 +1,225 @@
+:root {
+  --card-w: 110px;
+  --card-h: 155px;
+  --gap: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, Segoe UI, Roboto, Arial;
+  background: #ecf1f6; /* plain light grey background */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #0d1f14; /* black header */
+  color: #fff;
+}
+header h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.counter {
+  background: rgba(255,255,255,0.2);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.file-btn,
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  background: #fff;
+  color: #183c2b;
+}
+.btn.primary { background: #042c17; color: #fff; }
+.btn.secondary { background: #00090f; color: #fff; }
+input[type="file"] { display: none; }
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 560px;
+  background: transparent; /* walang white box */
+  border-radius: 0;
+  box-shadow: none;
+  overflow-y: auto;       
+  overflow-x: hidden;     
+  perspective: 1200px;
+  padding-bottom: 80px;   
+  
+  /* 🔹 dagdag space sa taas para sa zoomed cards */
+  padding-top: 150px; /* dati siguro 0 or maliit lang, ngayon mas malaki */
+}
+
+
+/* Scrollbar style */
+.stage::-webkit-scrollbar {
+  width: 8px;
+}
+.stage::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+}
+.stage::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.stack-anchor {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: var(--card-w);
+  height: var(--card-h);
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  background: #fff;
+  border: 1px solid #dfe6ee;
+  color: #183c2b;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+  font-size: 0.875rem;
+}
+
+.card {
+  position: absolute;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: 12px;
+  transform-style: preserve-3d;
+  transition:
+    left 0.45s ease,
+    top 0.45s ease,
+    transform 0.6s ease,
+    z-index 0.45s ease;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+  cursor: pointer;
+  z-index: 10;
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.face.front {
+  transform: rotateY(180deg);
+}
+
+.face.front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+.face.back {
+  background-image: url('Emecard.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #c9d5e3;
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+
+.card.face-down .inner {
+  transform: rotateY(0deg);
+}
+
+.card.revealed .inner {
+  transform: rotateY(180deg);
+}
+
+/* ✅ Fixed reveal zoom so full card is visible even in first row */
+.card.centered {
+  z-index: 9999 !important;
+  transform: scale(1.6) !important; 
+  transform-origin: center center;
+}
+
+/* Scale adjustments for multiple reveals */
+.card.revealed.small {
+  transform: scale(1.2) !important;
+  transform-origin: center center;
+}
+.card.revealed.medium {
+  transform: scale(1.4) !important;
+  transform-origin: center center;
+}
+
+.actions {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+/* Default zoom kapag iisang card lang ang revealed */
+.card.revealed {
+  z-index: 9999 !important;
+  transform: scale(1.8) !important;
+  transform-origin: center center;
+  transition: transform 0.4s ease;
+}
+
+/* Kapag 3–5 cards ang revealed */
+.card.revealed.medium {
+  transform: scale(1.4) !important;
+}
+
+/* Kapag 6 o higit pa ang revealed */
+.card.revealed.small {
+  transform: scale(1.2) !important;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --card-w: 88px;
+    --card-h: 124px;
+  }
+  header h1 { display: none; }
+}

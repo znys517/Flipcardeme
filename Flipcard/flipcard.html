@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Flip Cards (Tarot-like)</title>
+<link rel="stylesheet" href="flipcarddesign.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Custom Flip Cards</h1>
+      <span id="count" class="counter">Cards: 0</span>
+    </div>
+    <div class="controls">
+      <label for="file" class="file-btn">Upload Images</label>
+      <input id="file" type="file" accept="image/*" multiple />
+      <button id="start"   class="btn primary">Start</button>
+      <button id="shuffle" class="btn secondary">Shuffle</button>
+      <button id="done"    class="btn">Done</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="stage" class="stage">
+      <div class="stack-anchor"></div>
+      <div class="toast">
+      </div>
+    </div>
+  </main>
+
+  <div class="actions">
+    <button id="shuffle2" class="btn secondary">Shuffle</button>
+      <button id="done2" class="btn">Done</button>
+  </div>
+
+  <script>
+  (function(){
+    const fileInput   = document.getElementById('file');
+    const startBtn    = document.getElementById('start');
+    const shuffleBtn  = document.getElementById('shuffle');
+    const shuffleBtn2 = document.getElementById('shuffle2');
+    const doneBtn     = document.getElementById('done');
+    const doneBtn2    = document.getElementById('done2');
+    const stage       = document.getElementById('stage');
+    const countEl     = document.getElementById('count');
+
+    let nextId = 0;
+    const images = [];
+    const cards = new Map();
+    const gridPos = new Map();
+    let selectedId = null;
+
+    function updateCount() {
+      countEl.textContent = `Cards: ${images.length}`;
+    }
+
+    function rand(n) {
+      return Math.floor(Math.random() * n);
+    }
+
+    function shuffle(a){
+      for(let i=a.length-1; i>0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+    }
+
+    function makeCard(img){
+      const el = document.createElement('div');
+      el.className = 'card face-down';
+      el.dataset.id = img.id;
+      el.style.left = '18px';
+      el.style.top  = '18px';
+      el.style.transform = `translate(${rand(12)}px, ${rand(10)}px)`;
+      el.style.zIndex = 100 + img.id;
+
+      const inner = document.createElement('div');
+      inner.className = 'inner';
+
+      const back = document.createElement('div');
+      back.className = 'face back';
+      back.textContent = '';
+
+      const front = document.createElement('div');
+      front.className = 'face front';
+      const imgEl = document.createElement('img');
+      imgEl.src = img.src;
+      front.appendChild(imgEl);
+
+      inner.appendChild(back);
+      inner.appendChild(front);
+      el.appendChild(inner);
+      stage.appendChild(el);
+
+      cards.set(img.id, el);
+
+      el.addEventListener('click', () => {
+        if (selectedId !== null && selectedId === img.id) {
+          // Flip back
+          el.classList.remove('centered', 'revealed');
+          el.classList.add('face-down');
+          const pos = gridPos.get(img.id);
+          el.style.left = `${pos.left}px`;
+          el.style.top = `${pos.top}px`;
+          selectedId = null;
+          return;
+        }
+        if (selectedId !== null) return;
+        selectedId = img.id;
+        el.classList.remove('face-down');
+        el.classList.add('revealed');
+        requestAnimationFrame(() => el.classList.add('centered'));
+      });
+    }
+
+    function layoutGrid(){
+      const cols = Math.floor(stage.clientWidth / (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card-w')) + 12));
+      const gap = 12;
+      images.forEach((img, i) => {
+        const el = cards.get(img.id);
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const x = gap + col * (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card-w')) + gap);
+        const y = gap + row * (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card-h')) + gap);
+        el.style.left = `${x}px`;
+        el.style.top  = `${y}px`;
+        el.style.transform = 'none';
+        el.classList.add('face-down');
+        gridPos.set(img.id, { left: x, top: y });
+      });
+    }
+
+    fileInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = { id: nextId++, src: reader.result };
+          images.push(img);
+          makeCard(img);
+          updateCount();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    startBtn.addEventListener('click', () => {
+      layoutGrid();
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      shuffle(images);
+      layoutGrid();
+    });
+    shuffleBtn2.addEventListener('click', () => {
+      shuffle(images);
+      layoutGrid();
+    });
+
+    doneBtn.addEventListener('click', () => {
+      if (selectedId !== null) {
+        const el = cards.get(selectedId);
+        el.classList.remove('centered', 'revealed');
+        el.classList.add('face-down');
+        const pos = gridPos.get(selectedId);
+        el.style.left = `${pos.left}px`;
+        el.style.top  = `${pos.top}px`;
+        selectedId = null;
+      }
+    });
+    doneBtn2.addEventListener('click', () => {
+      if (selectedId !== null) {
+        const el = cards.get(selectedId);
+        el.classList.remove('centered', 'revealed');
+        el.classList.add('face-down');
+        const pos = gridPos.get(selectedId);
+        el.style.left = `${pos.left}px`;
+        el.style.top  = `${pos.top}px`;
+        selectedId = null;
+      }
+    });
+
+  })();
+  </script>
+</body>
+</html>
